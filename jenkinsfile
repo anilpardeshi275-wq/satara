@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 // Checkout the project from the 'project-1' branch in your GitHub repository
-                git branch: 'shared2', url: 'https://github.com/anilpardeshi275-wq/satara.git'
+                git branch: 'shared4', url: 'https://github.com/anilpardeshi275-wq/satara.git'
             }
         }
         stage('Build') {
