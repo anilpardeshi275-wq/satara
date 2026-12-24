@@ -1,54 +1,49 @@
-@Library('my-shared-lib') _
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-pipeline {
-    agent any
+    <groupId>com.example</groupId>
+    <artifactId>simple-java-app</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging> <!-- JAR packaging -->
 
-    tools {
-        maven 'maven3.9.16'
-        jdk 'java17'
-    }
+    <properties>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+    </properties>
 
-    stages {
+    <dependencies>
+        <!-- JUnit for testing -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.12</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
-        stage('Checkout') {
-            steps {
-                git branch: 'shared4',
-                    url: 'https://github.com/anilpardeshi275-wq/satara.git'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                mavenBuild()
-            }
-        }
-
-        stage('Deploy to Nexus') {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'nexus-creds',
-                    usernameVariable: 'admin',
-                    passwordVariable: 'admin123'
-                )]) {
-                    sh '''
-                    mvn deploy \
-                    -DskipTests \
-                    -Dnexus.username=$admin \
-                    -Dnexus.password=$admin123
-                    '''
-                }
-            }
-        }
-    }
-
-    post {
-        success {
-            echo 'Build and Nexus deployment successful!'
-        }
-
-        failure {
-            echo 'Build or Nexus deployment failed!'
-        }
-    }
-}
-
+    <build>
+        <plugins>
+            <!-- Plugin for creating executable jar -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.example.App</mainClass> <!-- Main class entry -->
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+    <distributionManagement>
+        <repository>
+            <id>nexus-releases</id> <!-- Match this ID with the settings.xml -->
+            <url>http://13.201.116.7:8081/repository/java-packages/</url>
+        </repository>
+    </distributionManagement>
+</project>
